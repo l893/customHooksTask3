@@ -4,28 +4,24 @@ export const useHover = (options = {}) => {
   const { delayEnter = 50, delayLeave = 50 } = options;
 
   const [hovered, setHovered] = useState(false);
-
   const elementRef = useRef(null);
-
   const enterTimerRef = useRef(null);
   const leaveTimerRef = useRef(null);
 
+  // Функция очистки таймеров браузера
   const clearTimers = useCallback(() => {
-    if (enterTimerRef.current) {
+    if (enterTimerRef.current !== null) {
       clearTimeout(enterTimerRef.current);
       enterTimerRef.current = null;
     }
-    if (leaveTimerRef.current) {
+    if (leaveTimerRef.current !== null) {
       clearTimeout(leaveTimerRef.current);
       leaveTimerRef.current = null;
     }
   }, []);
 
   const handleMouseEnter = useCallback(() => {
-    if (leaveTimerRef.current) {
-      clearTimeout(leaveTimerRef.current);
-      leaveTimerRef.current = null;
-    }
+    clearTimers();
 
     if (delayEnter <= 0) {
       setHovered(true);
@@ -36,13 +32,10 @@ export const useHover = (options = {}) => {
       setHovered(true);
       enterTimerRef.current = null;
     }, delayEnter);
-  }, [delayEnter]);
+  }, [delayEnter, clearTimers]);
 
   const handleMouseLeave = useCallback(() => {
-    if (enterTimerRef.current) {
-      clearTimeout(enterTimerRef.current);
-      enterTimerRef.current = null;
-    }
+    clearTimers();
 
     if (delayLeave <= 0) {
       setHovered(false);
@@ -53,7 +46,7 @@ export const useHover = (options = {}) => {
       setHovered(false);
       leaveTimerRef.current = null;
     }, delayLeave);
-  }, [delayLeave]);
+  }, [delayLeave, clearTimers]);
 
   useEffect(() => {
     const element = elementRef.current;
@@ -66,9 +59,11 @@ export const useHover = (options = {}) => {
     element.addEventListener('mouseleave', handleMouseLeave);
 
     return () => {
+      // Очищаем браузерные события
       element.removeEventListener('mouseenter', handleMouseEnter);
       element.removeEventListener('mouseleave', handleMouseLeave);
 
+      // Очищаем таймеры браузера
       clearTimers();
     };
   }, [handleMouseEnter, handleMouseLeave, clearTimers]);
